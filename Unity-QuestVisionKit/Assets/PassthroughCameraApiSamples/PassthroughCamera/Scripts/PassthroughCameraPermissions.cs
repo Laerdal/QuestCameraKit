@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using Meta.XR.Samples;
 using UnityEngine;
 #if UNITY_ANDROID
 using UnityEngine.Android;

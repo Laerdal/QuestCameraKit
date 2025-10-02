@@ -2,7 +2,6 @@
 
 using System.Collections;
 using System.Linq;
-using Meta.XR.Samples;
 using UnityEngine;
 using UnityEngine.Assertions;
 using PCD = PassthroughCameraSamples.PassthroughCameraDebugger;
@@ -15,23 +14,17 @@ namespace PassthroughCameraSamples
         [SerializeField, Tooltip("The requested resolution of the camera may not be supported by the chosen camera. In such cases, the closest available values will be used.\n\n" +
                                  "When set to (0,0), the highest supported resolution will be used.")]
         public Vector2Int RequestedResolution;
-        [SerializeField] public PassthroughCameraPermissions CameraPermissions;
 
         /// <summary>
         /// Returns <see cref="WebCamTexture"/> reference if required permissions were granted and this component is enabled. Else, returns null.
         /// </summary>
         public WebCamTexture WebCamTexture { get; private set; }
 
-        private bool m_hasPermission;
-
         private void Awake()
         {
             PCD.DebugMessage(LogType.Log, $"{nameof(WebCamTextureManager)}.{nameof(Awake)}() was called");
             Assert.AreEqual(1, FindObjectsByType<WebCamTextureManager>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length,
                 $"PCA: Passthrough Camera: more than one {nameof(WebCamTextureManager)} component. Only one instance is allowed at a time. Current instance: {name}");
-#if UNITY_ANDROID
-            CameraPermissions.AskCameraPermissions();
-#endif
         }
 
         private void OnEnable()
@@ -44,15 +37,7 @@ namespace PassthroughCameraSamples
                 enabled = false;
                 return;
             }
-
-            m_hasPermission = PassthroughCameraPermissions.HasCameraPermission == true;
-            if (!m_hasPermission)
-            {
-                PCD.DebugMessage(LogType.Error,
-                    $"PCA: Passthrough Camera requires permission(s) {string.Join(" and ", PassthroughCameraPermissions.CameraPermissions)}. Waiting for them to be granted...");
-                return;
-            }
-
+            
             PCD.DebugMessage(LogType.Log, "PCA: All permissions have been granted");
             _ = StartCoroutine(InitializeWebCamTexture());
         }
@@ -66,18 +51,6 @@ namespace PassthroughCameraSamples
                 WebCamTexture.Stop();
                 Destroy(WebCamTexture);
                 WebCamTexture = null;
-            }
-        }
-
-        private void Update()
-        {
-            if (!m_hasPermission)
-            {
-                if (PassthroughCameraPermissions.HasCameraPermission != true)
-                    return;
-
-                m_hasPermission = true;
-                _ = StartCoroutine(InitializeWebCamTexture());
             }
         }
 
