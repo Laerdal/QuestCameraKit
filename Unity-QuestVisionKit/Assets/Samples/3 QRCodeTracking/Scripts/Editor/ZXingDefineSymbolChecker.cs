@@ -31,9 +31,9 @@ public static class ZXingDefineSymbolChecker
             {
                 var defines = PlayerSettings.GetScriptingDefineSymbols(target);
                 var defineList = defines.Split(';')
-                                        .Select(s => s.Trim())
-                                        .Where(s => !string.IsNullOrEmpty(s))
-                                        .ToList();
+                    .Select(s => s.Trim())
+                    .Where(s => !string.IsNullOrEmpty(s))
+                    .ToList();
 
                 var symbolExists = defineList.Contains("ZXING_ENABLED");
 
@@ -54,16 +54,35 @@ public static class ZXingDefineSymbolChecker
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning($"[ZXingDefineSymbolChecker] Could not update define for target {target}: {ex.Message}");
+                Debug.LogWarning
+                    ($"[ZXingDefineSymbolChecker] Could not update define for target {target}: {ex.Message}");
             }
         }
     }
 
     private static bool HasZXingDLL()
     {
-        var files = Directory.GetFiles(Application.dataPath, "*ZXing.dll", SearchOption.AllDirectories)
-                             .Concat(Directory.GetFiles(Application.dataPath, "*zxing.dll", SearchOption.AllDirectories));
-        return files.Any();
+        var assetFiles = Directory.GetFiles(Application.dataPath, "*ZXing.dll", SearchOption.AllDirectories);
+
+        if (assetFiles.Any())
+        {
+            return true;
+        }
+
+        var projectRoot = Directory.GetParent(Application.dataPath).FullName;
+        var packagePath = Path.Combine(projectRoot, "Packages");
+        var packageFiles = Enumerable.Empty<string>();
+        if (Directory.Exists(packagePath))
+        {
+            packageFiles = Directory.GetFiles(packagePath, "*ZXing.dll", SearchOption.AllDirectories);
+        }
+        
+        foreach (var file in packageFiles)
+        {
+            Debug.Log($"[ZXingDefineSymbolChecker] Found {file}");
+        }
+
+        return packageFiles.Any();
     }
 }
 #endif
