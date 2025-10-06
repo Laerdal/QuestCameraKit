@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using Meta.XR.Samples;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -27,6 +26,7 @@ namespace PassthroughCameraSamples
         private static readonly ConcurrentDictionary<PassthroughCameraEye, List<Vector2Int>> s_cameraOutputSizes = new();
         private static readonly ConcurrentDictionary<string, AndroidJavaObject> s_cameraCharacteristicsMap = new();
         private static readonly OVRPose?[] s_cachedCameraPosesRelativeToHead = new OVRPose?[2];
+        
 
         /// <summary>
         /// Get the Horizon OS version number on the headset

@@ -3,6 +3,8 @@ using PassthroughCameraSamples;
 using UnityEngine;
 using Meta.XR;
 using System;
+using System.Collections;
+using Meta.XR.EnvironmentDepth;
 
 public class QrCodeDisplayManager : MonoBehaviour
 {
@@ -26,6 +28,11 @@ public class QrCodeDisplayManager : MonoBehaviour
     {
         _webCamTextureManager = FindAnyObjectByType<WebCamTextureManager>();
         _passthroughCameraEye = _webCamTextureManager.Eye;
+    }
+
+    private void Start()
+    {
+        Example();
     }
 
     private void Update()
@@ -152,5 +159,24 @@ public class QrCodeDisplayManager : MonoBehaviour
             _activeMarkers.Remove(key);
         }
     }
+    
+    [SerializeField] private EnvironmentDepthManager _environmentDepthManager;
+    private IEnumerator Example()
+    {
+         //Check if this feature is supported on your platform
+         if(!EnvironmentDepthManager.IsSupported)
+         {
+             Debug.Log($"[{nameof(EnvironmentDepthManager)}] This feature is not supported");
+             yield break;
+         }
+         //enables the feature and makes depth textures available
+         //depth textures will be available from the system asynchronously
+         _environmentDepthManager.enabled = true;
+    
+         while(!_environmentDepthManager.IsDepthAvailable)
+             yield return null;
+    
+         Debug.Log($"[{nameof(EnvironmentDepthManager)}] Depth textures are now available");
+     }
 #endif
 }
